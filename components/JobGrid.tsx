@@ -1,8 +1,13 @@
 import { ApplicationResponse } from "@/app/types/applications";
+import { Dispatch, RefObject, SetStateAction } from "react";
 
 export default function JobGrid({
   applicationData,
+  dialogRef,
+  onClickApplication,
 }: {
+  onClickApplication: Dispatch<SetStateAction<number>>;
+  dialogRef: RefObject<HTMLDialogElement | null>;
   applicationData: ApplicationResponse[];
 }) {
   return (
@@ -14,8 +19,14 @@ export default function JobGrid({
         <p>Обновленло</p>
       </div>
       {applicationData.map((job) => (
-        <button className="grid grid-cols-4 border border-border text-left" key={job.id}>
-
+        <button
+          onClick={() => {
+            dialogRef.current?.showModal();
+            onClickApplication(job.id);
+          }}
+          className="grid grid-cols-4 border border-border text-left"
+          key={job.id}
+        >
           <div>
             <p>{job.job_title}</p>
             <div className="flex gap-5">
@@ -30,7 +41,9 @@ export default function JobGrid({
           <div>
             <p>{job.next_step}</p>
             <div className="flex gap-5">
-              <p>{job.next_step_date && job.next_step_date.toLocaleDateString()}</p>
+              <p>
+                {job.next_step_date && job.next_step_date.toLocaleDateString()}
+              </p>
               <p>{job.next_step_time && job.next_step_time.toString()}</p>
             </div>
           </div>

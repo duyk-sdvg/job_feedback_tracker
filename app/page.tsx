@@ -1,4 +1,4 @@
-import ApplicationApp from "@/components/Application";
+import ApplicationApp from "@/components/ApplicationApp";
 import { getApplications } from "./lib/applications";
 
 export default async function Home() {

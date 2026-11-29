@@ -42,3 +42,24 @@ export async function addApplications(formData: FormData) {
     ],
   );
 }
+
+export async function changeApplications(formData: FormData) {
+  const result = await pool.query(
+    "UPDATE applications\
+    SET status = $1,\
+    next_step = $2,\
+    next_step_date = $3,\
+    next_step_time = $4,\
+    note = $5,\
+    updated_at = NOW()\
+    WHERE id = $6",
+    [
+      formData.get("status"),
+      formData.get("next_step"),
+      formData.get("next_step_date"),
+      formData.get("next_step_time"),
+      formData.get("note"),
+      formData.get("id"),
+    ]
+  )
+}
