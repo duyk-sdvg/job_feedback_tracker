@@ -16,6 +16,7 @@ export default function ApplicationApp({
 }) {
   const addDialogRef = useRef<HTMLDialogElement>(null);
   const editDialogRef = useRef<HTMLDialogElement>(null);
+  const [sortInput, setSortInput] = useState("")
   const [sortSelect, setSortSelect] = useState<SortSelect>("created");
   const [clickedIdApplication, setClickedIdApplication] = useState<number>(-1);
 
@@ -23,7 +24,7 @@ export default function ApplicationApp({
     (val) => val.id === clickedIdApplication,
   );
 
-  let sortApplicationData = [...applicationData];
+  let sortApplicationData = applicationData.filter((val)=> val.company_name.toLowerCase().trim().includes(sortInput.toLowerCase().trim()) || val.job_title.toLowerCase().trim().includes(sortInput.toLowerCase().trim()));
   if (sortSelect === "created")
     sortApplicationData.sort(
       (a, b) => b.created_at.getTime() - a.created_at.getTime(),
@@ -38,12 +39,13 @@ export default function ApplicationApp({
         (a.next_step_date?.getTime() ?? 0) - (b.next_step_date?.getTime() ?? 0),
     );
 
-  // console.log(sortSelect, sortApplicationData)
+  console.log(sortInput, sortApplicationData)
+
   return (
     <div className="relative">
       <Header dialogRef={addDialogRef} />
       <FilterMenu />
-      <SearchFilter setSortSelect={setSortSelect} />
+      <SearchFilter setSortInput={setSortInput} setSortSelect={setSortSelect} />
       <JobGrid
         applicationData={sortApplicationData}
         dialogRef={editDialogRef}

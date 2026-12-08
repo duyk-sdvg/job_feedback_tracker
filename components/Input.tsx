@@ -1,14 +1,16 @@
-import { ComponentPropsWithRef } from "react";
+import { ComponentPropsWithRef, Dispatch, SetStateAction } from "react";
 
 interface InputProps extends ComponentPropsWithRef<"input"> {
   className?: string;
   textLabel: string;
   isRequired?: boolean;
+  setSortInput?: Dispatch<SetStateAction<string>>;
 }
 
 export default function Input({
   textLabel,
   className,
+  setSortInput,
   isRequired = false,
   ...props
 }: InputProps) {
@@ -16,7 +18,11 @@ export default function Input({
     <label className={className}>
       {textLabel}
       {isRequired && " *"}
-      <input {...props} />
+      {setSortInput ? (
+        <input onChange={(e) => setSortInput(e.target.value)} {...props} />
+      ) : (
+        <input {...props} />
+      )}
     </label>
   );
 }

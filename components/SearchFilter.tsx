@@ -4,13 +4,16 @@ import Select from "./Select";
 import { SortSelect } from "@/app/types/applications";
 
 export default function SearchFilter({
-  setSortSelect
+  setSortSelect,
+  setSortInput
 }: {
   setSortSelect: Dispatch<SetStateAction<SortSelect>>;
+  setSortInput: Dispatch<SetStateAction<string>>;
 }) {
   return (
     <div className="flex gap-2">
       <Input
+        setSortInput={setSortInput}
         placeholder="Компания или должность"
         textLabel="Поиск"
         className="flex flex-col bg-muted"
