@@ -1,25 +1,44 @@
-import { ComponentPropsWithRef } from "react";
+import { SortSelect } from "@/app/types/applications";
+import {
+  ChangeEvent,
+  ComponentPropsWithRef,
+  Dispatch,
+  SetStateAction,
+} from "react";
 
 interface SelectProps extends ComponentPropsWithRef<"select"> {
   className?: string;
   selectList: string[];
+  valueList?: string[];
   textLabel: string;
+  setSortSelect?: Dispatch<SetStateAction<SortSelect>>;
 }
 
 export default function Select({
   textLabel,
   selectList,
+  valueList,
   className,
+  setSortSelect,
   ...props
 }: SelectProps) {
   return (
     <label>
       {textLabel}
-      <select {...props}>
-        {selectList.map((val, ind) => (
-          <option key={ind}>{val}</option>
-        ))}
-      </select>
+
+      {setSortSelect && valueList ? (
+        <select {...props} onChange={(e) => setSortSelect(e.target.value as SortSelect)}>
+          {selectList.map((val, ind) => (
+            <option key={ind} value={valueList[ind]}>{val}</option>
+          ))}
+        </select>
+      ) : (
+        <select {...props}>
+          {selectList.map((val, ind) => (
+            <option key={ind}>{val}</option>
+          ))}
+        </select>
+      )}
     </label>
   );
 }

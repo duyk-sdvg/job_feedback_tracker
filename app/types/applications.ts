@@ -22,3 +22,4 @@ type StatusFormat =
   | "Собеседование"
   | "Оффер"
   | "Отказ";
+export type SortSelect = "created" | "updated" | "next_step";

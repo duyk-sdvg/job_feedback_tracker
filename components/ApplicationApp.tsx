@@ -6,7 +6,7 @@ import FilterMenu from "./FilterMenu";
 import Header from "./Heading";
 import JobGrid from "./JobGrid";
 import SearchFilter from "./SearchFilter";
-import { ApplicationResponse } from "@/app/types/applications";
+import { ApplicationResponse, SortSelect } from "@/app/types/applications";
 import EditDialogWindow from "./EditDialogWindow";
 
 export default function ApplicationApp({
@@ -16,19 +16,36 @@ export default function ApplicationApp({
 }) {
   const addDialogRef = useRef<HTMLDialogElement>(null);
   const editDialogRef = useRef<HTMLDialogElement>(null);
+  const [sortSelect, setSortSelect] = useState<SortSelect>("created");
   const [clickedIdApplication, setClickedIdApplication] = useState<number>(-1);
-  console.log(clickedIdApplication, "clickedIdApplication")
+
   const clickedApplication = applicationData.find(
     (val) => val.id === clickedIdApplication,
   );
 
+  let sortApplicationData = [...applicationData];
+  if (sortSelect === "created")
+    sortApplicationData.sort(
+      (a, b) => b.created_at.getTime() - a.created_at.getTime(),
+    );
+  if (sortSelect === "updated")
+    sortApplicationData.sort(
+      (a, b) => b.updated_at.getTime() - a.updated_at.getTime(),
+    );
+  if (sortSelect === "next_step")
+    sortApplicationData.sort(
+      (a, b) =>
+        (a.next_step_date?.getTime() ?? 0) - (b.next_step_date?.getTime() ?? 0),
+    );
+
+  // console.log(sortSelect, sortApplicationData)
   return (
     <div className="relative">
       <Header dialogRef={addDialogRef} />
       <FilterMenu />
-      <SearchFilter />
+      <SearchFilter setSortSelect={setSortSelect} />
       <JobGrid
-        applicationData={applicationData}
+        applicationData={sortApplicationData}
         dialogRef={editDialogRef}
         onClickApplication={setClickedIdApplication}
       />

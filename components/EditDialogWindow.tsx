@@ -2,7 +2,7 @@ import { ApplicationResponse } from "@/app/types/applications";
 import { RefObject } from "react";
 import Select from "./Select";
 import Input from "./Input";
-import { changeApplications } from "@/app/lib/applications";
+import { changeApplications, deleteApplication } from "@/app/lib/applications";
 
 export default function EditDialogWindow({
   clickedApplication,
@@ -54,7 +54,7 @@ export default function EditDialogWindow({
           <button type="submit" className="hover:bg-accent-hover">
             Сохранить изменения
           </button>
-          <button type="button" className="hover:bg-accent-hover">
+          <button onClick={()=>deleteApplication(clickedApplication.id)} type="button" className="hover:bg-accent-hover">
             Удалить отклик
           </button>
         </div>

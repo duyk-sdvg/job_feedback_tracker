@@ -63,3 +63,11 @@ export async function changeApplications(formData: FormData) {
     ]
   )
 }
+
+export async function deleteApplication(id:number){
+  const result = await pool.query(
+    "DELETE FROM applications\
+    WHERE id = $1",[id]
+  )
+}
+
