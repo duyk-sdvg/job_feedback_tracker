@@ -23,9 +23,8 @@ export default function ApplicationApp({
   const [statusFormat, setStatusFormat] = useState<StatusFormatVal>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [sortSelect, setSortSelect] = useState<SortSelectVal>("created");
-  const [clickedIdApplication, setClickedIdApplication] = useState<number>(-1);
+  const [clickedIdApplication, setClickedIdApplication] = useState<number | null>(-1);
 
-  console.log(statusFormat);
 
   const clickedApplication = applicationData.find(
     (val) => val.id === clickedIdApplication,
@@ -76,6 +75,7 @@ export default function ApplicationApp({
       <AddDialogWindow dialogRef={addDialogRef} />
       {clickedApplication && (
         <EditDialogWindow
+          onClose={()=>setClickedIdApplication(null)}
           clickedApplication={clickedApplication}
           dialogRef={editDialogRef}
         />

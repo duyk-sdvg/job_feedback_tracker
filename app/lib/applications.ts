@@ -20,6 +20,11 @@ export async function getApplications() {
 }
 
 export async function addApplications(formData: FormData) {
+
+  const job_title = (formData.get("job_title") as String).trim();
+  const company_name = (formData.get("job_title") as String).trim();
+  
+
   const result = await pool.query(
     "INSERT INTO applications (job_title, company_name, work_format,\
     salary_from,\
@@ -29,8 +34,8 @@ export async function addApplications(formData: FormData) {
     note, status, vacancy_url\
     ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)",
     [
-      formData.get("job_title"),
-      formData.get("company_name"),
+      job_title,
+      company_name,
       formData.get("work_format"),
       formData.get("salary_from"),
       formData.get("next_step"),

@@ -6,7 +6,7 @@ export default function JobGrid({
   dialogRef,
   onClickApplication,
 }: {
-  onClickApplication: Dispatch<SetStateAction<number>>;
+  onClickApplication: Dispatch<SetStateAction<number | null>>;
   dialogRef: RefObject<HTMLDialogElement | null>;
   applicationData: ApplicationResponse[];
 }) {
@@ -21,8 +21,8 @@ export default function JobGrid({
       {applicationData.map((job) => (
         <button
           onClick={() => {
-            dialogRef.current?.showModal();
             onClickApplication(job.id);
+            // dialogRef.current?.showModal();
           }}
           className="grid grid-cols-4 border border-border text-left"
           key={job.id}

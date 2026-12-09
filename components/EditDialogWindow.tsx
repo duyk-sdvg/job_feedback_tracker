@@ -1,18 +1,25 @@
+'use client'
 import { ApplicationResponse } from "@/app/types/applications";
-import { RefObject } from "react";
+import { RefObject, SetStateAction, useEffect } from "react";
 import Select from "./Select";
 import Input from "./Input";
 import { changeApplications, deleteApplication } from "@/app/lib/applications";
 
 export default function EditDialogWindow({
+  onClose,
   clickedApplication,
   dialogRef,
 }: {
+  onClose: () => void;
   clickedApplication: ApplicationResponse;
   dialogRef: RefObject<HTMLDialogElement | null>;
 }) {
+  useEffect(()=>{
+    dialogRef.current?.showModal()
+  },
+  [])
   return (
-    <dialog className="bg-foreground m-auto" ref={dialogRef}>
+    <dialog className="bg-foreground m-auto" ref={dialogRef} onClose={onClose}>
       <form action={changeApplications}>
         <button
           onClick={() => dialogRef.current?.close()}
