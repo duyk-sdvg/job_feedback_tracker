@@ -6,7 +6,11 @@ import FilterMenu from "./FilterMenu";
 import Header from "./Heading";
 import JobGrid from "./JobGrid";
 import SearchFilter from "./SearchFilter";
-import { ApplicationResponse, SortSelect } from "@/app/types/applications";
+import {
+  ApplicationResponse,
+  SortSelectVal,
+  StatusFormatVal,
+} from "@/app/types/applications";
 import EditDialogWindow from "./EditDialogWindow";
 
 export default function ApplicationApp({
@@ -16,15 +20,32 @@ export default function ApplicationApp({
 }) {
   const addDialogRef = useRef<HTMLDialogElement>(null);
   const editDialogRef = useRef<HTMLDialogElement>(null);
-  const [sortInput, setSortInput] = useState("")
-  const [sortSelect, setSortSelect] = useState<SortSelect>("created");
+  const [statusFormat, setStatusFormat] = useState<StatusFormatVal>("all");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [sortSelect, setSortSelect] = useState<SortSelectVal>("created");
   const [clickedIdApplication, setClickedIdApplication] = useState<number>(-1);
+
+  console.log(statusFormat);
 
   const clickedApplication = applicationData.find(
     (val) => val.id === clickedIdApplication,
   );
 
-  let sortApplicationData = applicationData.filter((val)=> val.company_name.toLowerCase().trim().includes(sortInput.toLowerCase().trim()) || val.job_title.toLowerCase().trim().includes(sortInput.toLowerCase().trim()));
+  let sortApplicationData = [...applicationData].filter(
+    comparators[statusFormat],
+  );
+
+  sortApplicationData = sortApplicationData.filter(
+    (val) =>
+      val.company_name
+        .toLowerCase()
+        .trim()
+        .includes(searchQuery.toLowerCase().trim()) ||
+      val.job_title
+        .toLowerCase()
+        .trim()
+        .includes(searchQuery.toLowerCase().trim()),
+  );
   if (sortSelect === "created")
     sortApplicationData.sort(
       (a, b) => b.created_at.getTime() - a.created_at.getTime(),
@@ -39,13 +60,14 @@ export default function ApplicationApp({
         (a.next_step_date?.getTime() ?? 0) - (b.next_step_date?.getTime() ?? 0),
     );
 
-  console.log(sortInput, sortApplicationData)
-
   return (
     <div className="relative">
       <Header dialogRef={addDialogRef} />
-      <FilterMenu />
-      <SearchFilter setSortInput={setSortInput} setSortSelect={setSortSelect} />
+      <FilterMenu setStatusFormat={setStatusFormat} />
+      <SearchFilter
+        setSortInput={setSearchQuery}
+        setSortSelect={setSortSelect}
+      />
       <JobGrid
         applicationData={sortApplicationData}
         dialogRef={editDialogRef}
@@ -61,3 +83,12 @@ export default function ApplicationApp({
     </div>
   );
 }
+
+const comparators = {
+  all: () => 1,
+  saved: (val: ApplicationResponse) => val.status.includes("Сохранено"),
+  responded: (val: ApplicationResponse) => val.status.includes("Откликнулся"),
+  interview: (val: ApplicationResponse) => val.status.includes("Собеседование"),
+  offer: (val: ApplicationResponse) => val.status.includes("Оффер"),
+  refusal: (val: ApplicationResponse) => val.status.includes("Отказ"),
+};

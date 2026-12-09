@@ -11,15 +11,22 @@ export interface ApplicationResponse {
   next_step_date: Date | null;
   next_step_time: string | null;
   note: string | null;
-  created_at: Date ;
-  updated_at: Date ;
+  created_at: Date;
+  updated_at: Date;
 }
 
 type WorkFormat = "Не указан" | "Офис" | "Удаленно" | "Гибрид";
-type StatusFormat =
+export type StatusFormat =
   | "Сохранено"
   | "Откликнулся"
   | "Собеседование"
   | "Оффер"
   | "Отказ";
-export type SortSelect = "created" | "updated" | "next_step";
+export type StatusFormatVal =
+  | "all"
+  | "saved"
+  | "responded"
+  | "interview"
+  | "offer"
+  | "refusal";
+export type SortSelectVal = "created" | "updated" | "next_step";

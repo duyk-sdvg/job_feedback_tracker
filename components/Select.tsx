@@ -1,4 +1,4 @@
-import { SortSelect } from "@/app/types/applications";
+import { SortSelectVal } from "@/app/types/applications";
 import {
   ChangeEvent,
   ComponentPropsWithRef,
@@ -11,7 +11,7 @@ interface SelectProps extends ComponentPropsWithRef<"select"> {
   selectList: string[];
   valueList?: string[];
   textLabel: string;
-  setSortSelect?: Dispatch<SetStateAction<SortSelect>>;
+  setSortSelect?: Dispatch<SetStateAction<SortSelectVal>>;
 }
 
 export default function Select({
@@ -27,9 +27,14 @@ export default function Select({
       {textLabel}
 
       {setSortSelect && valueList ? (
-        <select {...props} onChange={(e) => setSortSelect(e.target.value as SortSelect)}>
+        <select
+          {...props}
+          onChange={(e) => setSortSelect(e.target.value as SortSelectVal)}
+        >
           {selectList.map((val, ind) => (
-            <option key={ind} value={valueList[ind]}>{val}</option>
+            <option key={ind} value={valueList[ind]}>
+              {val}
+            </option>
           ))}
         </select>
       ) : (

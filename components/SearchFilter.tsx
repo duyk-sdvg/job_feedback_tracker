@@ -1,13 +1,13 @@
 import { Dispatch, SetStateAction } from "react";
 import Input from "./Input";
 import Select from "./Select";
-import { SortSelect } from "@/app/types/applications";
+import { SortSelectVal } from "@/app/types/applications";
 
 export default function SearchFilter({
   setSortSelect,
-  setSortInput
+  setSortInput,
 }: {
-  setSortSelect: Dispatch<SetStateAction<SortSelect>>;
+  setSortSelect: Dispatch<SetStateAction<SortSelectVal>>;
   setSortInput: Dispatch<SetStateAction<string>>;
 }) {
   return (
@@ -27,3 +27,4 @@ export default function SearchFilter({
     </div>
   );
 }
+ 
