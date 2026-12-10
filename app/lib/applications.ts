@@ -22,7 +22,7 @@ export async function getApplications() {
 export async function addApplications(formData: FormData) {
 
   const job_title = (formData.get("job_title") as String).trim();
-  const company_name = (formData.get("job_title") as String).trim();
+  const company_name = (formData.get("company_name") as String).trim();
   
 
   const result = await pool.query(

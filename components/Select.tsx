@@ -23,11 +23,11 @@ export default function Select({
   ...props
 }: SelectProps) {
   return (
-    <label>
+    <label className={className}>
       {textLabel}
 
       {setSortSelect && valueList ? (
-        <select
+        <select className="bg-surface p-2 py-2.5 rounded-xl border border-border outline-none"
           {...props}
           onChange={(e) => setSortSelect(e.target.value as SortSelectVal)}
         >
@@ -38,7 +38,7 @@ export default function Select({
           ))}
         </select>
       ) : (
-        <select {...props}>
+        <select className="bg-surface p-2 py-2.5 rounded-xl border border-border outline-none" {...props}>
           {selectList.map((val, ind) => (
             <option key={ind}>{val}</option>
           ))}

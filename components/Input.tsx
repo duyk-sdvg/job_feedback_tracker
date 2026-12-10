@@ -19,9 +19,9 @@ export default function Input({
       {textLabel}
       {isRequired && " *"}
       {setSortInput ? (
-        <input onChange={(e) => setSortInput(e.target.value)} {...props} />
+        <input className="bg-surface p-2 rounded-xl border border-border  outline-none" onChange={(e) => setSortInput(e.target.value)} {...props} />
       ) : (
-        <input {...props} />
+        <input className="bg-surface p-2 rounded-xl border border-border  outline-none" {...props} />
       )}
     </label>
   );

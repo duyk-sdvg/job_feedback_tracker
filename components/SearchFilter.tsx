@@ -11,18 +11,19 @@ export default function SearchFilter({
   setSortInput: Dispatch<SetStateAction<string>>;
 }) {
   return (
-    <div className="flex gap-2">
+    <div className="flex justify-between gap-6 ">
       <Input
         setSortInput={setSortInput}
         placeholder="Компания или должность"
         textLabel="Поиск"
-        className="flex flex-col bg-muted"
+        className="flex flex-col flex-3"
       />
       <Select
         valueList={["created", "updated", "next_step"]}
         setSortSelect={setSortSelect}
         selectList={["Сначало новые", "Недавно обновлённые", "Ближайший шаг"]}
         textLabel="Сортировка"
+        className="flex flex-col flex-1"
       />
     </div>
   );

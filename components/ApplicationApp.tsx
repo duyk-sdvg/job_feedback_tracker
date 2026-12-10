@@ -60,7 +60,7 @@ export default function ApplicationApp({
     );
 
   return (
-    <div className="relative">
+    <div className="relative p-5 flex flex-col gap-3">
       <Header dialogRef={addDialogRef} />
       <FilterMenu setStatusFormat={setStatusFormat} />
       <SearchFilter

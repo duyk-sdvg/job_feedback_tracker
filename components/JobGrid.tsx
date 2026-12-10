@@ -11,8 +11,8 @@ export default function JobGrid({
   applicationData: ApplicationResponse[];
 }) {
   return (
-    <div className="flex flex-col gap-4 bg-accent">
-      <div className="grid grid-cols-4">
+    <div className="flex flex-col bg-surface border border-border rounded-2xl">
+      <div className="py-2 px-3 grid grid-cols-[4fr__2fr_3fr_1fr] border-b-3 border-border">
         <p>Вакансия</p>
         <p>Статус</p>
         <p>Следующий шаг</p>
@@ -24,11 +24,11 @@ export default function JobGrid({
             onClickApplication(job.id);
             // dialogRef.current?.showModal();
           }}
-          className="grid grid-cols-4 border border-border text-left"
+          className="p-3 grid grid-cols-[4fr__2fr_3fr_1fr] border-b-3 last:border-transparent border-border text-left"
           key={job.id}
         >
           <div>
-            <p>{job.job_title}</p>
+            <p className="font-bold text-2xl">{job.job_title}</p>
             <div className="flex gap-5">
               <p>{job.company_name}</p>
               <p>{job.work_format}</p>
@@ -39,7 +39,7 @@ export default function JobGrid({
           <p>{job.status}</p>
 
           <div>
-            <p>{job.next_step}</p>
+            <p className="font-bold text-xl">{job.next_step}</p>
             <div className="flex gap-5">
               <p>
                 {job.next_step_date && job.next_step_date.toLocaleDateString()}
