@@ -20,10 +20,17 @@ export async function getApplications() {
 }
 
 export async function addApplications(formData: FormData) {
-
   const job_title = (formData.get("job_title") as String).trim();
   const company_name = (formData.get("company_name") as String).trim();
-  
+  const work_format = formData.get("work_format");
+  const salary_from = (formData.get("salary_from") as String).trim() || null;
+  const next_step = (formData.get("next_step") as String).trim() || null;
+  const next_step_date = formData.get("next_step_date") || null;
+  const next_step_time =
+    (formData.get("next_step_time") as String).trim() || null;
+  const note = (formData.get("note") as String).trim() || null;
+  const status = formData.get("status");
+  const vacancy_url = (formData.get("vacancy_url") as String).trim() || null;
 
   const result = await pool.query(
     "INSERT INTO applications (job_title, company_name, work_format,\
@@ -36,19 +43,27 @@ export async function addApplications(formData: FormData) {
     [
       job_title,
       company_name,
-      formData.get("work_format"),
-      formData.get("salary_from"),
-      formData.get("next_step"),
-      formData.get("next_step_date"),
-      formData.get("next_step_time"),
-      formData.get("note"),
-      formData.get("status"),
-      formData.get("vacancy_url"),
+      work_format,
+      salary_from,
+      next_step,
+      next_step_date,
+      next_step_time,
+      note,
+      status,
+      vacancy_url,
     ],
   );
 }
 
 export async function changeApplications(formData: FormData) {
+  const status = formData.get("status");
+  const next_step = (formData.get("next_step") as String).trim() || null;
+  const next_step_date = formData.get("next_step_date") || null;
+  const next_step_time =
+    (formData.get("next_step_time") as String).trim() || null;
+  const note = (formData.get("note") as String).trim() || null;
+  const id = formData.get("id");
+
   const result = await pool.query(
     "UPDATE applications\
     SET status = $1,\
@@ -58,21 +73,14 @@ export async function changeApplications(formData: FormData) {
     note = $5,\
     updated_at = NOW()\
     WHERE id = $6",
-    [
-      formData.get("status"),
-      formData.get("next_step"),
-      formData.get("next_step_date"),
-      formData.get("next_step_time"),
-      formData.get("note"),
-      formData.get("id"),
-    ]
-  )
+    [status, next_step, next_step_date, next_step_time, note, id],
+  );
 }
 
-export async function deleteApplication(id:number){
+export async function deleteApplication(id: number) {
   const result = await pool.query(
     "DELETE FROM applications\
-    WHERE id = $1",[id]
-  )
+    WHERE id = $1",
+    [id],
+  );
 }
-

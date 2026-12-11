@@ -48,6 +48,7 @@ export default function EditDialogWindow({
           value={clickedApplication.id}
         />
         <Select
+          defaultValue={clickedApplication.status}
           className="font-bold flex flex-col gap-1"
           name="status"
           textLabel="Статус отклика"
@@ -60,6 +61,7 @@ export default function EditDialogWindow({
           ]}
         />
         <Input
+          defaultValue={clickedApplication.next_step ?? ''}
           className="font-bold flex flex-col gap-1"
           name="next_step"
           textLabel="Следующий шаг"
@@ -67,12 +69,14 @@ export default function EditDialogWindow({
         />
         <div className="flex gap-4">
           <Input
+            defaultValue={clickedApplication.next_step_date?.toISOString().split('T')[0] ?? ''}
             className="font-bold flex flex-col gap-1"
             name="next_step_date"
             textLabel="Дата"
             placeholder="ДД.ММ.ГГГГ"
           />
           <Input
+            defaultValue={clickedApplication.next_step_time ?? ''}
             className="font-bold flex flex-col gap-1"
             name="next_step_time"
             textLabel="Время"
@@ -82,6 +86,7 @@ export default function EditDialogWindow({
         <label className="font-bold flex flex-col gap-1">
           Заметка
           <textarea
+          defaultValue={clickedApplication.note ?? ''}
             className="outline-none border border-border rounded-xl p-2"
             name="note"
             placeholder="Что важно знать о вакансии"

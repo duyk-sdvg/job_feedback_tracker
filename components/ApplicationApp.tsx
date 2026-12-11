@@ -72,7 +72,6 @@ export default function ApplicationApp({
       />
       <JobGrid
         applicationData={sortApplicationData}
-        dialogRef={editDialogRef}
         onClickApplication={setClickedIdApplication}
       />
       <AddDialogWindow formRef={addFormRef} dialogRef={addDialogRef} confirmationDialogRef={confirmationDialogWindow}/>

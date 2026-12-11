@@ -3,11 +3,9 @@ import { Dispatch, RefObject, SetStateAction } from "react";
 
 export default function JobGrid({
   applicationData,
-  dialogRef,
   onClickApplication,
 }: {
   onClickApplication: Dispatch<SetStateAction<number | null>>;
-  dialogRef: RefObject<HTMLDialogElement | null>;
   applicationData: ApplicationResponse[];
 }) {
   return (
@@ -22,7 +20,6 @@ export default function JobGrid({
         <button
           onClick={() => {
             onClickApplication(job.id);
-            // dialogRef.current?.showModal();
           }}
           className="p-3 grid grid-cols-[4fr__2fr_3fr_1fr] border-b-3 last:border-transparent border-border text-left"
           key={job.id}
@@ -33,7 +30,7 @@ export default function JobGrid({
               <p>{job.company_name}</p>
               <p>{job.work_format}</p>
             </div>
-            <p>От {job.salary_from} ₽</p>
+            {job.salary_from? <p>От {job.salary_from} ₽</p> : <p>Зарплата не указана</p> }
           </div>
 
           <p>{job.status}</p>
