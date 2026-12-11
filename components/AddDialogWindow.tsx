@@ -2,44 +2,54 @@ import { RefObject } from "react";
 import Input from "./Input";
 import Select from "./Select";
 import { addApplications } from "@/app/lib/applications";
+import { CloseIcon } from "./icons/icons";
 
 export default function AddDialogWindow({
+  confirmationDialogRef,
   dialogRef,
+  formRef,
 }: {
+  confirmationDialogRef: RefObject<HTMLDialogElement | null>;
   dialogRef: RefObject<HTMLDialogElement | null>;
+  formRef: RefObject<HTMLFormElement | null>;
 }) {
   return (
-    <dialog className="bg-foreground m-auto" ref={dialogRef}>
-      <div className="flex items-center">
+    <dialog className="border border-border rounded-xl bg-surface m-auto px-3 py-2" ref={dialogRef}>
+      <div className="flex items-center justify-between">
         <div className="flex flex-col">
-          <h2>Новый отклик</h2>
+          <h2 className="text-2xl">Новый отклик</h2>
           <p>Добавь вакансию чтобы вернуться к ней позже.</p>
         </div>
         <button
-          className="bg-amber-700 size-5"
           onClick={() => dialogRef.current?.close()}
-        ></button>
+        >
+          <CloseIcon/>
+        </button>
       </div>
 
-      <form action={addApplications}>
+      <form ref={formRef} className="flex flex-col gap-3" action={addApplications}>
         <Input
           name="company_name"
           textLabel="Компания"
           isRequired={true}
           placeholder="Название компании"
+          className="flex flex-col font-bold gap-1"
         />
         <Input
           name="job_title"
           textLabel="Должность"
           isRequired={true}
           placeholder="Название должности"
+          className="flex flex-col font-bold gap-1"
         />
         <Input
           name="vacancy_url"
           textLabel="Ссылка на вакансию"
           placeholder="https://"
+          className="flex flex-col font-bold gap-1"
         />
         <Select
+        className="font-bold flex flex-col gap-1"
           name="status"
           textLabel="Статус"
           selectList={[
@@ -50,41 +60,45 @@ export default function AddDialogWindow({
             "Отказ",
           ]}
         />
-        <div className="flex">
-          <Input name="salary_from" textLabel="Зарплата от" />
+        <div className="flex gap-3">
+          <Input className="font-bold flex flex-1 flex-col gap-1" name="salary_from" textLabel="Зарплата от" />
           <Select
+          className="font-bold flex flex-1 flex-col gap-1"
             name="work_format"
             textLabel="Формат работы"
             selectList={["Не указан", "Офис", "Удаленно", "Гибрид"]}
           />
         </div>
         <Input
+        className="font-bold flex flex-col gap-1"
           name="next_step"
           textLabel="Следующий шаг"
           placeholder="Что сделать дальше"
         />
-        <div>
+        <div className="flex gap-3">
           <Input
+          className="font-bold flex flex-1 flex-col gap-1"
             name="next_step_date"
             textLabel="Дата следующего шага"
             placeholder="ДД.ММ"
           />
-          <Input name="next_step_time" textLabel="Время" placeholder="ЧЧ.ММ" />
+          <Input className="font-bold flex flex-1 flex-col gap-1" name="next_step_time" textLabel="Время" placeholder="ЧЧ.ММ" />
         </div>
-        <label>
+        <label className="flex flex-col font-bold">
           Заметка
-          <textarea name="note" placeholder="Что важно знать о вакансии" />
+          <textarea className="outline-none border border-border rounded-xl p-2" name="note" placeholder="Что важно знать о вакансии" />
         </label>
         * Обязательные поля
-        <div>
+        <div className="flex gap-3 justify-around">
           <button
+          
             type="button"
-            onClick={() => dialogRef.current?.close()}
-            className="hover:bg-accent-hover"
+            onClick={() => confirmationDialogRef.current?.showModal()}
+            className="flex-1 font-bold rounded-xl border border-border p-3 hover:bg-border"
           >
             Отмена
           </button>
-          <button type="submit" className="hover:bg-accent-hover">
+          <button type="submit" className="bg-accent rounded-xl font-bold text-surface flex-2 hover:bg-accent-hover">
             Создать отклик
           </button>
         </div>

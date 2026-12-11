@@ -12,6 +12,7 @@ import {
   StatusFormatVal,
 } from "@/app/types/applications";
 import EditDialogWindow from "./EditDialogWindow";
+import ConfirmationDialogWindow from "./СonfirmationDialogWindow";
 
 export default function ApplicationApp({
   applicationData,
@@ -20,6 +21,8 @@ export default function ApplicationApp({
 }) {
   const addDialogRef = useRef<HTMLDialogElement>(null);
   const editDialogRef = useRef<HTMLDialogElement>(null);
+  const confirmationDialogWindow = useRef<HTMLDialogElement>(null)
+  const addFormRef = useRef<HTMLFormElement>(null)
   const [statusFormat, setStatusFormat] = useState<StatusFormatVal>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [sortSelect, setSortSelect] = useState<SortSelectVal>("created");
@@ -72,7 +75,8 @@ export default function ApplicationApp({
         dialogRef={editDialogRef}
         onClickApplication={setClickedIdApplication}
       />
-      <AddDialogWindow dialogRef={addDialogRef} />
+      <AddDialogWindow formRef={addFormRef} dialogRef={addDialogRef} confirmationDialogRef={confirmationDialogWindow}/>
+      <ConfirmationDialogWindow formRef={addFormRef} parentDialogRef={addDialogRef} dialogRef={confirmationDialogWindow}/>
       {clickedApplication && (
         <EditDialogWindow
           onClose={()=>setClickedIdApplication(null)}
