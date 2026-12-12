@@ -13,7 +13,7 @@ export async function getApplications() {
   return data;
 }
 
-export async function addApplications(formData: FormData) {
+export async function addApplications(prevState:any ,formData: FormData) {
   const job_title = (formData.get("job_title") as String).trim();
   const company_name = (formData.get("company_name") as String).trim();
   const work_format = formData.get("work_format");
@@ -25,6 +25,9 @@ export async function addApplications(formData: FormData) {
   const note = (formData.get("note") as String).trim() || null;
   const status = formData.get("status");
   const vacancy_url = (formData.get("vacancy_url") as String).trim() || null;
+
+  if(!(job_title.length)) return {message: "Отсутствует название должности", success: false}
+  if(!(company_name.length)) return {message: "Отсутствует название компании", success: false}
 
   const result = await pool.query(
     "INSERT INTO applications (job_title, company_name, work_format,\
@@ -48,6 +51,7 @@ export async function addApplications(formData: FormData) {
     ],
   );
   updateTag("application")
+  return({message: "Запись успешно добавлена", success: true})
 }
 
 export async function changeApplications(formData: FormData) {

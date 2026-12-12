@@ -1,8 +1,10 @@
-import { RefObject } from "react";
+"use client";
+import { RefObject, useActionState, useEffect, useRef } from "react";
 import Input from "./Input";
 import Select from "./Select";
 import { addApplications } from "@/app/lib/applications";
 import { CloseIcon } from "./icons/icons";
+import SuccessAddDialogWin from "./SuccessAddDialogWin";
 
 export default function AddDialogWindow({
   confirmationDialogRef,
@@ -13,21 +15,31 @@ export default function AddDialogWindow({
   dialogRef: RefObject<HTMLDialogElement | null>;
   formRef: RefObject<HTMLFormElement | null>;
 }) {
+  const successDialogRef = useRef<HTMLDialogElement>(null);
+  const [response, formAction, isPending] = useActionState(addApplications, {
+    message: "",
+    success: false,
+  });
+
+  useEffect(() => {
+    if (response.success) successDialogRef.current?.showModal();
+  }, [response]);
+
   return (
-    <dialog className="border border-border rounded-xl bg-surface m-auto px-3 py-2" ref={dialogRef}>
+    <dialog
+      className="border border-border rounded-xl bg-surface m-auto px-3 py-2"
+      ref={dialogRef}
+    >
       <div className="flex items-center justify-between">
         <div className="flex flex-col">
           <h2 className="text-2xl">Новый отклик</h2>
           <p>Добавь вакансию чтобы вернуться к ней позже.</p>
         </div>
-        <button
-          onClick={() => dialogRef.current?.close()}
-        >
-          <CloseIcon/>
+        <button onClick={() => dialogRef.current?.close()}>
+          <CloseIcon />
         </button>
       </div>
-
-      <form ref={formRef} className="flex flex-col gap-3" action={addApplications}>
+      <form ref={formRef} className="flex flex-col gap-3" action={formAction}>
         <Input
           name="company_name"
           textLabel="Компания"
@@ -49,7 +61,7 @@ export default function AddDialogWindow({
           className="flex flex-col font-bold gap-1"
         />
         <Select
-        className="font-bold flex flex-col gap-1"
+          className="font-bold flex flex-col gap-1"
           name="status"
           textLabel="Статус"
           selectList={[
@@ -61,48 +73,70 @@ export default function AddDialogWindow({
           ]}
         />
         <div className="flex gap-3">
-          <Input className="font-bold flex flex-1 flex-col gap-1" name="salary_from" textLabel="Зарплата от" />
+          <Input
+            className="font-bold flex flex-1 flex-col gap-1"
+            name="salary_from"
+            textLabel="Зарплата от"
+          />
           <Select
-          className="font-bold flex flex-1 flex-col gap-1"
+            className="font-bold flex flex-1 flex-col gap-1"
             name="work_format"
             textLabel="Формат работы"
             selectList={["Не указан", "Офис", "Удаленно", "Гибрид"]}
           />
         </div>
         <Input
-        className="font-bold flex flex-col gap-1"
+          className="font-bold flex flex-col gap-1"
           name="next_step"
           textLabel="Следующий шаг"
           placeholder="Что сделать дальше"
         />
         <div className="flex gap-3">
           <Input
-          className="font-bold flex flex-1 flex-col gap-1"
+            className="font-bold flex flex-1 flex-col gap-1"
             name="next_step_date"
             textLabel="Дата следующего шага"
             placeholder="ДД.ММ"
           />
-          <Input className="font-bold flex flex-1 flex-col gap-1" name="next_step_time" textLabel="Время" placeholder="ЧЧ.ММ" />
+          <Input
+            className="font-bold flex flex-1 flex-col gap-1"
+            name="next_step_time"
+            textLabel="Время"
+            placeholder="ЧЧ.ММ"
+          />
         </div>
         <label className="flex flex-col font-bold">
           Заметка
-          <textarea className="outline-none border border-border rounded-xl p-2" name="note" placeholder="Что важно знать о вакансии" />
+          <textarea
+            className="outline-none border border-border rounded-xl p-2"
+            name="note"
+            placeholder="Что важно знать о вакансии"
+          />
         </label>
         * Обязательные поля
+        {!response.success && <p className="text-error">{response.message}</p>}
         <div className="flex gap-3 justify-around">
           <button
-          
             type="button"
             onClick={() => confirmationDialogRef.current?.showModal()}
             className="flex-1 font-bold rounded-xl border border-border p-3 hover:bg-border"
           >
             Отмена
           </button>
-          <button type="submit" className="bg-accent rounded-xl font-bold text-surface flex-2 hover:bg-accent-hover">
+          <button
+            type="submit"
+            className="bg-accent rounded-xl font-bold text-surface flex-2 hover:bg-accent-hover"
+          >
             Создать отклик
           </button>
         </div>
       </form>
+
+      <SuccessAddDialogWin
+        dialogRef={successDialogRef}
+        message={response.message}
+      />
     </dialog>
   );
 }
+

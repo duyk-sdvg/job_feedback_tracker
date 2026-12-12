@@ -15,9 +15,11 @@ export default function EditDialogWindow({
   clickedApplication: ApplicationResponse;
   dialogRef: RefObject<HTMLDialogElement | null>;
 }) {
+  
   useEffect(() => {
     dialogRef.current?.showModal();
   }, []);
+
   return (
     <dialog
       className="bg-surface m-auto p-3 border border-border rounded-xl"
@@ -38,8 +40,12 @@ export default function EditDialogWindow({
             <p>{clickedApplication.company_name}</p>
             <p>{clickedApplication.work_format}</p>
           </div>
-          
-          <p className="text-xl">{clickedApplication.salary_from? `От ${clickedApplication.salary_from} ₽` : "Зарплата не указана"} </p>
+
+          <p className="text-xl">
+            {clickedApplication.salary_from
+              ? `От ${clickedApplication.salary_from} ₽`
+              : "Зарплата не указана"}{" "}
+          </p>
         </div>
 
         <Input
@@ -62,7 +68,7 @@ export default function EditDialogWindow({
           ]}
         />
         <Input
-          defaultValue={clickedApplication.next_step ?? ''}
+          defaultValue={clickedApplication.next_step ?? ""}
           className="font-bold flex flex-col gap-1"
           name="next_step"
           textLabel="Следующий шаг"
@@ -70,14 +76,17 @@ export default function EditDialogWindow({
         />
         <div className="flex gap-4">
           <Input
-            defaultValue={clickedApplication.next_step_date?.toLocaleDateString('ru-RU') ?? ''}
+            defaultValue={
+              clickedApplication.next_step_date?.toLocaleDateString("ru-RU") ??
+              ""
+            }
             className="font-bold flex flex-col gap-1"
             name="next_step_date"
             textLabel="Дата"
             placeholder="ДД.ММ.ГГГГ"
           />
           <Input
-            defaultValue={clickedApplication.next_step_time ?? ''}
+            defaultValue={clickedApplication.next_step_time ?? ""}
             className="font-bold flex flex-col gap-1"
             name="next_step_time"
             textLabel="Время"
@@ -87,7 +96,7 @@ export default function EditDialogWindow({
         <label className="font-bold flex flex-col gap-1">
           Заметка
           <textarea
-          defaultValue={clickedApplication.note ?? ''}
+            defaultValue={clickedApplication.note ?? ""}
             className="outline-none border border-border rounded-xl p-2"
             name="note"
             placeholder="Что важно знать о вакансии"
