@@ -38,7 +38,8 @@ export default function EditDialogWindow({
             <p>{clickedApplication.company_name}</p>
             <p>{clickedApplication.work_format}</p>
           </div>
-          <p className="text-xl">От {clickedApplication.salary_from} ₽</p>
+          
+          <p className="text-xl">{clickedApplication.salary_from? `От ${clickedApplication.salary_from} ₽` : "Зарплата не указана"} </p>
         </div>
 
         <Input
@@ -69,7 +70,7 @@ export default function EditDialogWindow({
         />
         <div className="flex gap-4">
           <Input
-            defaultValue={clickedApplication.next_step_date?.toISOString().split('T')[0] ?? ''}
+            defaultValue={clickedApplication.next_step_date?.toLocaleDateString('ru-RU') ?? ''}
             className="font-bold flex flex-col gap-1"
             name="next_step_date"
             textLabel="Дата"

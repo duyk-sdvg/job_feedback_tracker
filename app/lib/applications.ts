@@ -1,22 +1,16 @@
 "use server";
 
-import { cacheLife } from "next/cache";
+import { cacheLife, cacheTag, updateTag } from "next/cache";
 import { ApplicationResponse } from "../types/applications";
 import { pool } from "@/app/lib/db";
 
 export async function getApplications() {
   "use cache";
   cacheLife("minutes");
+  cacheTag("application")
   const result = await pool.query("SELECT * FROM applications");
   const data: ApplicationResponse[] = result.rows;
   return data;
-  // const url = '/api/applications'
-  // const response = await fetch(url)
-  // if(response.ok){
-  //     const data: ApplicationResponse = await response.json()
-  //     return data
-  // }
-  // throw new Error('не прошел response')
 }
 
 export async function addApplications(formData: FormData) {
@@ -53,6 +47,7 @@ export async function addApplications(formData: FormData) {
       vacancy_url,
     ],
   );
+  updateTag("application")
 }
 
 export async function changeApplications(formData: FormData) {
@@ -75,6 +70,7 @@ export async function changeApplications(formData: FormData) {
     WHERE id = $6",
     [status, next_step, next_step_date, next_step_time, note, id],
   );
+  updateTag("application")
 }
 
 export async function deleteApplication(id: number) {
@@ -83,4 +79,5 @@ export async function deleteApplication(id: number) {
     WHERE id = $1",
     [id],
   );
+  updateTag("application")
 }
