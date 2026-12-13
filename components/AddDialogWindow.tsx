@@ -19,6 +19,7 @@ export default function AddDialogWindow({
   const [response, formAction, isPending] = useActionState(addApplications, {
     message: "",
     success: false,
+    formData: null,
   });
 
   useEffect(() => {
@@ -41,6 +42,7 @@ export default function AddDialogWindow({
       </div>
       <form ref={formRef} className="flex flex-col gap-3" action={formAction}>
         <Input
+        defaultValue={response.formData?.get("company_name") as string}
           name="company_name"
           textLabel="Компания"
           isRequired={true}
@@ -48,6 +50,7 @@ export default function AddDialogWindow({
           className="flex flex-col font-bold gap-1"
         />
         <Input
+        defaultValue={response.formData?.get("job_title") as string}
           name="job_title"
           textLabel="Должность"
           isRequired={true}
@@ -55,12 +58,15 @@ export default function AddDialogWindow({
           className="flex flex-col font-bold gap-1"
         />
         <Input
+        defaultValue={response.formData?.get("vacancy_url") as string}
           name="vacancy_url"
           textLabel="Ссылка на вакансию"
           placeholder="https://"
           className="flex flex-col font-bold gap-1"
         />
         <Select
+        key={response.formData?.get("status") as string}
+        defaultValue={response.formData?.get("status") as string}
           className="font-bold flex flex-col gap-1"
           name="status"
           textLabel="Статус"
@@ -74,11 +80,14 @@ export default function AddDialogWindow({
         />
         <div className="flex gap-3">
           <Input
+          defaultValue={response.formData?.get("salary_from") as string}
             className="font-bold flex flex-1 flex-col gap-1"
             name="salary_from"
             textLabel="Зарплата от"
           />
           <Select
+          key={response.formData?.get("work_format") as string}
+          defaultValue={response.formData?.get("work_format") as string}
             className="font-bold flex flex-1 flex-col gap-1"
             name="work_format"
             textLabel="Формат работы"
@@ -86,6 +95,7 @@ export default function AddDialogWindow({
           />
         </div>
         <Input
+        defaultValue={response.formData?.get("next_step") as string}
           className="font-bold flex flex-col gap-1"
           name="next_step"
           textLabel="Следующий шаг"
@@ -93,12 +103,14 @@ export default function AddDialogWindow({
         />
         <div className="flex gap-3">
           <Input
+          defaultValue={response.formData?.get("next_step_date") as string}
             className="font-bold flex flex-1 flex-col gap-1"
             name="next_step_date"
             textLabel="Дата следующего шага"
             placeholder="ДД.ММ"
           />
           <Input
+          defaultValue={response.formData?.get("next_step_time") as string}
             className="font-bold flex flex-1 flex-col gap-1"
             name="next_step_time"
             textLabel="Время"
@@ -108,6 +120,7 @@ export default function AddDialogWindow({
         <label className="flex flex-col font-bold">
           Заметка
           <textarea
+          defaultValue={response.formData?.get("note") as string}
             className="outline-none border border-border rounded-xl p-2"
             name="note"
             placeholder="Что важно знать о вакансии"
