@@ -107,14 +107,14 @@ export default function AddDialogWindow({
             className="font-bold flex flex-1 flex-col gap-1"
             name="next_step_date"
             textLabel="Дата следующего шага"
-            placeholder="ДД.ММ"
+            placeholder="ДД.ММ.ГГГГ"
           />
           <Input
           defaultValue={response.formData?.get("next_step_time") as string}
             className="font-bold flex flex-1 flex-col gap-1"
             name="next_step_time"
             textLabel="Время"
-            placeholder="ЧЧ.ММ"
+            placeholder="ЧЧ:ММ"
           />
         </div>
         <label className="flex flex-col font-bold">

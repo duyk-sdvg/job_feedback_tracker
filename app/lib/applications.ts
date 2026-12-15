@@ -3,7 +3,11 @@
 import { cacheLife, cacheTag, updateTag } from "next/cache";
 import { ApplicationResponse } from "../types/applications";
 import { pool } from "@/app/lib/db";
-import { isValidOptionalDate } from "./validation";
+import {
+  isValidOptionalDate,
+  isValidOptionalSalary,
+  isValidOptionalTime,
+} from "./validation";
 
 export async function getApplications() {
   "use cache";
@@ -15,13 +19,13 @@ export async function getApplications() {
 }
 
 export async function addApplications(prevState: any, formData: FormData) {
-
   const job_title = (formData.get("job_title") as String).trim();
   const company_name = (formData.get("company_name") as String).trim();
   const work_format = formData.get("work_format");
   const salary_from = (formData.get("salary_from") as String).trim() || null;
   const next_step = (formData.get("next_step") as String).trim() || null;
-  const next_step_date = (formData.get("next_step_date")as String).trim() || null;
+  const next_step_date =
+    (formData.get("next_step_date") as String).trim() || null;
   const next_step_time =
     (formData.get("next_step_time") as String).trim() || null;
   const note = (formData.get("note") as String).trim() || null;
@@ -42,10 +46,24 @@ export async function addApplications(prevState: any, formData: FormData) {
     };
   if (!isValidOptionalDate(next_step_date))
     return {
-      message: "Не правильная или не существующая дата",
+      message: "Неверная или несуществующая дата",
       success: false,
       formData: formData,
     };
+  if (!isValidOptionalSalary(salary_from)) {
+    return {
+      message: "Неверная зарплата",
+      success: false,
+      formData: formData,
+    };
+  }
+  if (!isValidOptionalTime(next_step_time, next_step_date)) {
+    return {
+      message: "Неверное время",
+      success: false,
+      formData: formData,
+    };
+  }
 
   const result = await pool.query(
     "INSERT INTO applications (job_title, company_name, work_format,\
