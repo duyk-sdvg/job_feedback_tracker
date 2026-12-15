@@ -90,14 +90,29 @@ export async function addApplications(prevState: any, formData: FormData) {
   return { message: "Запись успешно добавлена", success: true, formData: null };
 }
 
-export async function changeApplications(formData: FormData) {
+export async function changeApplications(prevState: any, formData: FormData) {
   const status = formData.get("status");
   const next_step = (formData.get("next_step") as String).trim() || null;
-  const next_step_date = formData.get("next_step_date") || null;
+  const next_step_date =
+    (formData.get("next_step_date") as String).trim() || null;
   const next_step_time =
     (formData.get("next_step_time") as String).trim() || null;
   const note = (formData.get("note") as String).trim() || null;
   const id = formData.get("id");
+
+  if (!isValidOptionalDate(next_step_date))
+    return {
+      message: "Неверная или несуществующая дата",
+      success: false,
+      formData: formData,
+    };
+  if (!isValidOptionalTime(next_step_time, next_step_date)) {
+    return {
+      message: "Неверное время",
+      success: false,
+      formData: formData,
+    };
+  }
 
   const result = await pool.query(
     "UPDATE applications\
@@ -111,6 +126,7 @@ export async function changeApplications(formData: FormData) {
     [status, next_step, next_step_date, next_step_time, note, id],
   );
   updateTag("application");
+  return { message: "Изменения сохранены", success: true, formData: null };
 }
 
 export async function deleteApplication(id: number) {

@@ -1,6 +1,6 @@
 "use client";
 import { ApplicationResponse } from "@/app/types/applications";
-import { RefObject, SetStateAction, useEffect } from "react";
+import { RefObject, SetStateAction, useActionState, useEffect } from "react";
 import Select from "./Select";
 import Input from "./Input";
 import { changeApplications, deleteApplication } from "@/app/lib/applications";
@@ -20,13 +20,19 @@ export default function EditDialogWindow({
     dialogRef.current?.showModal();
   }, []);
 
+    const [response, formAction, isPending] = useActionState(changeApplications, {
+      message: "",
+      success: false,
+      formData: null,
+    });
+
   return (
     <dialog
       className="bg-surface m-auto p-3 border border-border rounded-xl"
       ref={dialogRef}
       onClose={onClose}
     >
-      <form className="flex flex-col gap-2" action={changeApplications}>
+      <form className="flex flex-col gap-2" action={formAction}>
         <div className="flex flex-col gap-1">
           <div className="flex justify-between">
             <h1 className="text-3xl font-bold">
@@ -55,7 +61,8 @@ export default function EditDialogWindow({
           value={clickedApplication.id}
         />
         <Select
-          defaultValue={clickedApplication.status}
+          key={response.formData ? response.formData.get("status") as string : clickedApplication.status}
+          defaultValue={response.formData ? response.formData.get("status") as string : clickedApplication.status}
           className="font-bold flex flex-col gap-1"
           name="status"
           textLabel="Статус отклика"
@@ -68,7 +75,7 @@ export default function EditDialogWindow({
           ]}
         />
         <Input
-          defaultValue={clickedApplication.next_step ?? ""}
+          defaultValue={response.formData ? response.formData.get("next_step") as string : clickedApplication.next_step ?? ""}
           className="font-bold flex flex-col gap-1"
           name="next_step"
           textLabel="Следующий шаг"
@@ -76,7 +83,7 @@ export default function EditDialogWindow({
         />
         <div className="flex gap-4">
           <Input
-            defaultValue={
+            defaultValue={response.formData ? response.formData.get("next_step_date") as string :
               clickedApplication.next_step_date?.toLocaleDateString("ru-RU") ??
               ""
             }
@@ -86,7 +93,7 @@ export default function EditDialogWindow({
             placeholder="ДД.ММ.ГГГГ"
           />
           <Input
-            defaultValue={clickedApplication.next_step_time ?? ""}
+            defaultValue={response.formData ? response.formData.get("next_step_time") as string : clickedApplication.next_step_time?.slice(0, 5) ?? ""}
             className="font-bold flex flex-col gap-1"
             name="next_step_time"
             textLabel="Время"
@@ -96,12 +103,13 @@ export default function EditDialogWindow({
         <label className="font-bold flex flex-col gap-1">
           Заметка
           <textarea
-            defaultValue={clickedApplication.note ?? ""}
+            defaultValue={response.formData ? response.formData.get("note") as string : clickedApplication.note ?? ""}
             className="outline-none border border-border rounded-xl p-2"
             name="note"
             placeholder="Что важно знать о вакансии"
           />
         </label>
+        {!response.success && <p className="text-error">{response.message}</p>}
         <div className="flex gap-2 justify-around">
           <button
             onClick={() => deleteApplication(clickedApplication.id)}
