@@ -1,10 +1,11 @@
 "use client";
 import { ApplicationResponse } from "@/app/types/applications";
-import { RefObject, SetStateAction, useActionState, useEffect } from "react";
+import { RefObject, useActionState, useEffect, useRef } from "react";
 import Select from "./Select";
 import Input from "./Input";
 import { changeApplications, deleteApplication } from "@/app/lib/applications";
-import { Arrow, CloseIcon } from "./icons/icons";
+import { CloseIcon } from "./icons/icons";
+import SuccessAddDialogWin from "./SuccessAddDialogWin";
 
 export default function EditDialogWindow({
   onClose,
@@ -15,22 +16,29 @@ export default function EditDialogWindow({
   clickedApplication: ApplicationResponse;
   dialogRef: RefObject<HTMLDialogElement | null>;
 }) {
-  
+  const successDialogRef = useRef<HTMLDialogElement>(null);
+
   useEffect(() => {
     dialogRef.current?.showModal();
   }, []);
 
-    const [response, formAction, isPending] = useActionState(changeApplications, {
-      message: "",
-      success: false,
-      formData: null,
-    });
+  const [response, formAction, isPending] = useActionState(changeApplications, {
+    message: "",
+    success: false,
+    formData: null,
+  });
+
+  
+  useEffect(() => {
+    if (response.success) successDialogRef.current?.showModal();
+  }, [response]);
 
   return (
     <dialog
       className="bg-surface m-auto p-3 border border-border rounded-xl"
       ref={dialogRef}
       onClose={onClose}
+      
     >
       <form className="flex flex-col gap-2" action={formAction}>
         <div className="flex flex-col gap-1">
@@ -61,8 +69,16 @@ export default function EditDialogWindow({
           value={clickedApplication.id}
         />
         <Select
-          key={response.formData ? response.formData.get("status") as string : clickedApplication.status}
-          defaultValue={response.formData ? response.formData.get("status") as string : clickedApplication.status}
+          key={
+            response.formData
+              ? (response.formData.get("status") as string)
+              : clickedApplication.status
+          }
+          defaultValue={
+            response.formData
+              ? (response.formData.get("status") as string)
+              : clickedApplication.status
+          }
           className="font-bold flex flex-col gap-1"
           name="status"
           textLabel="Статус отклика"
@@ -75,7 +91,11 @@ export default function EditDialogWindow({
           ]}
         />
         <Input
-          defaultValue={response.formData ? response.formData.get("next_step") as string : clickedApplication.next_step ?? ""}
+          defaultValue={
+            response.formData
+              ? (response.formData.get("next_step") as string)
+              : (clickedApplication.next_step ?? "")
+          }
           className="font-bold flex flex-col gap-1"
           name="next_step"
           textLabel="Следующий шаг"
@@ -83,9 +103,12 @@ export default function EditDialogWindow({
         />
         <div className="flex gap-4">
           <Input
-            defaultValue={response.formData ? response.formData.get("next_step_date") as string :
-              clickedApplication.next_step_date?.toLocaleDateString("ru-RU") ??
-              ""
+            defaultValue={
+              response.formData
+                ? (response.formData.get("next_step_date") as string)
+                : (clickedApplication.next_step_date?.toLocaleDateString(
+                    "ru-RU",
+                  ) ?? "")
             }
             className="font-bold flex flex-col gap-1"
             name="next_step_date"
@@ -93,7 +116,11 @@ export default function EditDialogWindow({
             placeholder="ДД.ММ.ГГГГ"
           />
           <Input
-            defaultValue={response.formData ? response.formData.get("next_step_time") as string : clickedApplication.next_step_time?.slice(0, 5) ?? ""}
+            defaultValue={
+              response.formData
+                ? (response.formData.get("next_step_time") as string)
+                : (clickedApplication.next_step_time?.slice(0, 5) ?? "")
+            }
             className="font-bold flex flex-col gap-1"
             name="next_step_time"
             textLabel="Время"
@@ -103,7 +130,11 @@ export default function EditDialogWindow({
         <label className="font-bold flex flex-col gap-1">
           Заметка
           <textarea
-            defaultValue={response.formData ? response.formData.get("note") as string : clickedApplication.note ?? ""}
+            defaultValue={
+              response.formData
+                ? (response.formData.get("note") as string)
+                : (clickedApplication.note ?? "")
+            }
             className="outline-none border border-border rounded-xl p-2"
             name="note"
             placeholder="Что важно знать о вакансии"
@@ -118,15 +149,31 @@ export default function EditDialogWindow({
           >
             Удалить отклик
           </button>
+            
 
-          <button
+            {isPending ?
+            <button
+            disabled
+            type="submit"
+            className="p-2 border border-border flex-1 bg-accent/90 rounded-xl"
+          >
+            Сохранение...
+          </button>
+           :
+            <button
             type="submit"
             className="p-2 border border-border flex-1 bg-accent/55 hover:bg-accent/85 rounded-xl"
           >
             Сохранить изменения
           </button>
+            }
+          
         </div>
       </form>
+      <SuccessAddDialogWin
+        dialogRef={successDialogRef}
+        message={response.message}
+      />
     </dialog>
   );
 }

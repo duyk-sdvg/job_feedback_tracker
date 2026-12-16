@@ -22,11 +22,12 @@ export default function ApplicationApp({
   const addDialogRef = useRef<HTMLDialogElement>(null);
   const editDialogRef = useRef<HTMLDialogElement>(null);
   const confirmationDialogWindow = useRef<HTMLDialogElement>(null)
-  const addFormRef = useRef<HTMLFormElement>(null)
+
   const [statusFormat, setStatusFormat] = useState<StatusFormatVal>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [sortSelect, setSortSelect] = useState<SortSelectVal>("created");
   const [clickedIdApplication, setClickedIdApplication] = useState<number | null>(-1);
+  const [isOpenAddDialog, setIsOpenAddDialog] = useState(false)
 
 
   const clickedApplication = applicationData.find(
@@ -64,7 +65,7 @@ export default function ApplicationApp({
 
   return (
     <div className="relative p-5 flex flex-col gap-3">
-      <Header dialogRef={addDialogRef} />
+      <Header onOpen={setIsOpenAddDialog}/>
       <FilterMenu setStatusFormat={setStatusFormat} />
       <SearchFilter
         setSortInput={setSearchQuery}
@@ -74,8 +75,8 @@ export default function ApplicationApp({
         applicationData={sortApplicationData}
         onClickApplication={setClickedIdApplication}
       />
-      <AddDialogWindow formRef={addFormRef} dialogRef={addDialogRef} confirmationDialogRef={confirmationDialogWindow}/>
-      <ConfirmationDialogWindow formRef={addFormRef} parentDialogRef={addDialogRef} dialogRef={confirmationDialogWindow}/>
+      {isOpenAddDialog && <AddDialogWindow dialogRef={addDialogRef} confirmationDialogRef={confirmationDialogWindow}/>}
+      <ConfirmationDialogWindow setIsOpen={setIsOpenAddDialog} parentDialogRef={addDialogRef} dialogRef={confirmationDialogWindow}/>
       {clickedApplication && (
         <EditDialogWindow
           onClose={()=>setClickedIdApplication(null)}

@@ -1,13 +1,13 @@
 import { RefObject } from "react";
 
 export default function ConfirmationDialogWindow({
+  setIsOpen,
   dialogRef,
   parentDialogRef,
-  formRef,
 }: {
+  setIsOpen: (state:boolean) => void;
   dialogRef: RefObject<HTMLDialogElement | null>;
   parentDialogRef: RefObject<HTMLDialogElement | null>;
-  formRef: RefObject<HTMLFormElement | null>;
 }) {
   return (
     <dialog
@@ -24,7 +24,7 @@ export default function ConfirmationDialogWindow({
             onClick={() => {
               parentDialogRef.current?.close();
               dialogRef.current?.close();
-              formRef.current?.reset();
+              setIsOpen(false);
             }}
           >
             Да

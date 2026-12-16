@@ -9,11 +9,9 @@ import SuccessAddDialogWin from "./SuccessAddDialogWin";
 export default function AddDialogWindow({
   confirmationDialogRef,
   dialogRef,
-  formRef,
 }: {
   confirmationDialogRef: RefObject<HTMLDialogElement | null>;
   dialogRef: RefObject<HTMLDialogElement | null>;
-  formRef: RefObject<HTMLFormElement | null>;
 }) {
   const successDialogRef = useRef<HTMLDialogElement>(null);
   const [response, formAction, isPending] = useActionState(addApplications, {
@@ -23,11 +21,21 @@ export default function AddDialogWindow({
   });
 
   useEffect(() => {
+    dialogRef.current?.showModal();
+  }, []);
+
+  useEffect(() => {
     if (response.success) successDialogRef.current?.showModal();
   }, [response]);
 
   return (
     <dialog
+      onCancel={(e) => {
+        if (e.target === e.currentTarget) {
+          e.preventDefault();
+          confirmationDialogRef.current?.showModal();
+        }
+      }}
       className="border border-border rounded-xl bg-surface m-auto px-3 py-2"
       ref={dialogRef}
     >
@@ -36,13 +44,13 @@ export default function AddDialogWindow({
           <h2 className="text-2xl">Новый отклик</h2>
           <p>Добавь вакансию чтобы вернуться к ней позже.</p>
         </div>
-        <button onClick={() => dialogRef.current?.close()}>
+        <button onClick={() => confirmationDialogRef.current?.showModal()}>
           <CloseIcon />
         </button>
       </div>
-      <form ref={formRef} className="flex flex-col gap-3" action={formAction}>
+      <form className="flex flex-col gap-3" action={formAction}>
         <Input
-        defaultValue={response.formData?.get("company_name") as string}
+          defaultValue={response.formData?.get("company_name") as string}
           name="company_name"
           textLabel="Компания"
           isRequired={true}
@@ -50,7 +58,7 @@ export default function AddDialogWindow({
           className="flex flex-col font-bold gap-1"
         />
         <Input
-        defaultValue={response.formData?.get("job_title") as string}
+          defaultValue={response.formData?.get("job_title") as string}
           name="job_title"
           textLabel="Должность"
           isRequired={true}
@@ -58,15 +66,15 @@ export default function AddDialogWindow({
           className="flex flex-col font-bold gap-1"
         />
         <Input
-        defaultValue={response.formData?.get("vacancy_url") as string}
+          defaultValue={response.formData?.get("vacancy_url") as string}
           name="vacancy_url"
           textLabel="Ссылка на вакансию"
           placeholder="https://"
           className="flex flex-col font-bold gap-1"
         />
         <Select
-        key={response.formData?.get("status") as string}
-        defaultValue={response.formData?.get("status") as string}
+          key={response.formData?.get("status") as string}
+          defaultValue={response.formData?.get("status") as string}
           className="font-bold flex flex-col gap-1"
           name="status"
           textLabel="Статус"
@@ -80,14 +88,14 @@ export default function AddDialogWindow({
         />
         <div className="flex gap-3">
           <Input
-          defaultValue={response.formData?.get("salary_from") as string}
+            defaultValue={response.formData?.get("salary_from") as string}
             className="font-bold flex flex-1 flex-col gap-1"
             name="salary_from"
             textLabel="Зарплата от"
           />
           <Select
-          key={response.formData?.get("work_format") as string}
-          defaultValue={response.formData?.get("work_format") as string}
+            key={response.formData?.get("work_format") as string}
+            defaultValue={response.formData?.get("work_format") as string}
             className="font-bold flex flex-1 flex-col gap-1"
             name="work_format"
             textLabel="Формат работы"
@@ -95,7 +103,7 @@ export default function AddDialogWindow({
           />
         </div>
         <Input
-        defaultValue={response.formData?.get("next_step") as string}
+          defaultValue={response.formData?.get("next_step") as string}
           className="font-bold flex flex-col gap-1"
           name="next_step"
           textLabel="Следующий шаг"
@@ -103,14 +111,14 @@ export default function AddDialogWindow({
         />
         <div className="flex gap-3">
           <Input
-          defaultValue={response.formData?.get("next_step_date") as string}
+            defaultValue={response.formData?.get("next_step_date") as string}
             className="font-bold flex flex-1 flex-col gap-1"
             name="next_step_date"
             textLabel="Дата следующего шага"
             placeholder="ДД.ММ.ГГГГ"
           />
           <Input
-          defaultValue={response.formData?.get("next_step_time") as string}
+            defaultValue={response.formData?.get("next_step_time") as string}
             className="font-bold flex flex-1 flex-col gap-1"
             name="next_step_time"
             textLabel="Время"
@@ -120,7 +128,7 @@ export default function AddDialogWindow({
         <label className="flex flex-col font-bold">
           Заметка
           <textarea
-          defaultValue={response.formData?.get("note") as string}
+            defaultValue={response.formData?.get("note") as string}
             className="outline-none border border-border rounded-xl p-2"
             name="note"
             placeholder="Что важно знать о вакансии"
@@ -136,12 +144,23 @@ export default function AddDialogWindow({
           >
             Отмена
           </button>
+          {isPending ? 
+          <button
+            disabled
+            type="submit"
+            className="bg-accent-hover/90 rounded-xl font-bold text-surface flex-2"
+          >
+            Отправка...
+          </button>
+          : 
           <button
             type="submit"
             className="bg-accent rounded-xl font-bold text-surface flex-2 hover:bg-accent-hover"
           >
             Создать отклик
           </button>
+          }
+          
         </div>
       </form>
 
@@ -152,4 +171,3 @@ export default function AddDialogWindow({
     </dialog>
   );
 }
-
