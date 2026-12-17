@@ -8,6 +8,7 @@ import {
   isValidOptionalSalary,
   isValidOptionalTime,
 } from "./validation";
+import { formatDate } from "./formatDate";
 
 export async function getApplications() {
   "use cache";
@@ -65,6 +66,9 @@ export async function addApplications(prevState: any, formData: FormData) {
     };
   }
 
+  const next_step_formatDate =
+    next_step_date !== null ? formatDate(next_step_date) : null;
+
   const result = await pool.query(
     "INSERT INTO applications (job_title, company_name, work_format,\
     salary_from,\
@@ -79,7 +83,7 @@ export async function addApplications(prevState: any, formData: FormData) {
       work_format,
       salary_from,
       next_step,
-      next_step_date,
+      next_step_formatDate,
       next_step_time,
       note,
       status,
@@ -114,6 +118,9 @@ export async function changeApplications(prevState: any, formData: FormData) {
     };
   }
 
+  const next_step_formatDate =
+    next_step_date !== null ? formatDate(next_step_date) : null;
+
   const result = await pool.query(
     "UPDATE applications\
     SET status = $1,\
@@ -123,7 +130,7 @@ export async function changeApplications(prevState: any, formData: FormData) {
     note = $5,\
     updated_at = NOW()\
     WHERE id = $6",
-    [status, next_step, next_step_date, next_step_time, note, id],
+    [status, next_step, next_step_formatDate, next_step_time, note, id],
   );
   updateTag("application");
   return { message: "Изменения сохранены", success: true, formData: null };
