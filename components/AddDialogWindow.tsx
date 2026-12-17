@@ -4,7 +4,7 @@ import Input from "./Input";
 import Select from "./Select";
 import { addApplications } from "@/app/lib/applications";
 import { CloseIcon } from "./icons/icons";
-import SuccessAddDialogWin from "./SuccessAddDialogWin";
+import SuccessDialogWin from "./SuccessDialogWin";
 
 export default function AddDialogWindow({
   confirmationDialogRef,
@@ -33,7 +33,7 @@ export default function AddDialogWindow({
       onCancel={(e) => {
         if (e.target === e.currentTarget) {
           e.preventDefault();
-          confirmationDialogRef.current?.showModal();
+          if (!isPending) confirmationDialogRef.current?.showModal();
         }
       }}
       className="border border-border rounded-xl bg-surface m-auto px-3 py-2"
@@ -44,7 +44,11 @@ export default function AddDialogWindow({
           <h2 className="text-2xl">Новый отклик</h2>
           <p>Добавь вакансию чтобы вернуться к ней позже.</p>
         </div>
-        <button onClick={() => confirmationDialogRef.current?.showModal()}>
+        <button
+          onClick={() => {
+            if (!isPending) confirmationDialogRef.current?.showModal();
+          }}
+        >
           <CloseIcon />
         </button>
       </div>
@@ -138,33 +142,25 @@ export default function AddDialogWindow({
         {!response.success && <p className="text-error">{response.message}</p>}
         <div className="flex gap-3 justify-around">
           <button
+            disabled={isPending}
             type="button"
             onClick={() => confirmationDialogRef.current?.showModal()}
             className="flex-1 font-bold rounded-xl border border-border p-3 hover:bg-border"
           >
             Отмена
           </button>
-          {isPending ? 
+
           <button
-            disabled
+            disabled={isPending}
             type="submit"
-            className="bg-accent-hover/90 rounded-xl font-bold text-surface flex-2"
+            className={`rounded-xl font-bold text-surface flex-2 ${isPending ? "bg-accent-hover/90" : "bg-accent hover:bg-accent-hover"}`}
           >
-            Отправка...
+            {isPending ? "Отправка..." : "Создать отклик"}
           </button>
-          : 
-          <button
-            type="submit"
-            className="bg-accent rounded-xl font-bold text-surface flex-2 hover:bg-accent-hover"
-          >
-            Создать отклик
-          </button>
-          }
-          
         </div>
       </form>
 
-      <SuccessAddDialogWin
+      <SuccessDialogWin
         dialogRef={successDialogRef}
         message={response.message}
       />

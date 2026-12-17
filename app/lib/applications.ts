@@ -136,11 +136,12 @@ export async function changeApplications(prevState: any, formData: FormData) {
   return { message: "Изменения сохранены", success: true, formData: null };
 }
 
-export async function deleteApplication(id: number) {
+export async function deleteApplication(prevState: any, id: number) {
   const result = await pool.query(
     "DELETE FROM applications\
     WHERE id = $1",
     [id],
   );
   updateTag("application");
+  return { message: "Успешно удалено", success: true, formData: null };
 }

@@ -1,6 +1,6 @@
 import { RefObject } from "react";
 
-export default function SuccessAddDialogWin({
+export default function SuccessDialogWin({
   dialogRef,
   message,
 }: {

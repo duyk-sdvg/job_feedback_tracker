@@ -1,18 +1,24 @@
 "use client";
 import { ApplicationResponse } from "@/app/types/applications";
-import { RefObject, useActionState, useEffect, useRef } from "react";
+import {
+  RefObject,
+  startTransition,
+  useActionState,
+  useEffect,
+  useRef,
+} from "react";
 import Select from "./Select";
 import Input from "./Input";
 import { changeApplications, deleteApplication } from "@/app/lib/applications";
 import { CloseIcon } from "./icons/icons";
-import SuccessAddDialogWin from "./SuccessAddDialogWin";
+import SuccessDialogWin from "./SuccessDialogWin";
 
 export default function EditDialogWindow({
-  onClose,
+  confirmationDialogRef,
   clickedApplication,
   dialogRef,
 }: {
-  onClose: () => void;
+  confirmationDialogRef: RefObject<HTMLDialogElement | null>;
   clickedApplication: ApplicationResponse;
   dialogRef: RefObject<HTMLDialogElement | null>;
 }) {
@@ -22,23 +28,31 @@ export default function EditDialogWindow({
     dialogRef.current?.showModal();
   }, []);
 
-  const [response, formAction, isPending] = useActionState(changeApplications, {
-    message: "",
-    success: false,
-    formData: null,
-  });
+  const [responseChange, formAction, isPendingChange] = useActionState(
+    changeApplications,
+    initState,
+  );
 
-  
+  const [responseDel, delAction, isPendingDel] = useActionState(
+    deleteApplication,
+    initState,
+  );
+  const isPending = isPendingDel || isPendingChange;
+
   useEffect(() => {
-    if (response.success) successDialogRef.current?.showModal();
-  }, [response]);
+    if (responseChange.success) successDialogRef.current?.showModal();
+  }, [responseChange]);
 
   return (
     <dialog
       className="bg-surface m-auto p-3 border border-border rounded-xl"
       ref={dialogRef}
-      onClose={onClose}
-      
+      onCancel={(e) => {
+        if (e.target === e.currentTarget) {
+          e.preventDefault();
+          if (!isPending) confirmationDialogRef.current?.showModal();
+        }
+      }}
     >
       <form className="flex flex-col gap-2" action={formAction}>
         <div className="flex flex-col gap-1">
@@ -46,7 +60,12 @@ export default function EditDialogWindow({
             <h1 className="text-3xl font-bold">
               {clickedApplication.job_title}
             </h1>
-            <button onClick={() => dialogRef.current?.close()} type="button">
+            <button
+              onClick={() => {
+                if (!isPending) confirmationDialogRef.current?.showModal();
+              }}
+              type="button"
+            >
               <CloseIcon />
             </button>
           </div>
@@ -70,13 +89,13 @@ export default function EditDialogWindow({
         />
         <Select
           key={
-            response.formData
-              ? (response.formData.get("status") as string)
+            responseChange.formData
+              ? (responseChange.formData.get("status") as string)
               : clickedApplication.status
           }
           defaultValue={
-            response.formData
-              ? (response.formData.get("status") as string)
+            responseChange.formData
+              ? (responseChange.formData.get("status") as string)
               : clickedApplication.status
           }
           className="font-bold flex flex-col gap-1"
@@ -92,8 +111,8 @@ export default function EditDialogWindow({
         />
         <Input
           defaultValue={
-            response.formData
-              ? (response.formData.get("next_step") as string)
+            responseChange.formData
+              ? (responseChange.formData.get("next_step") as string)
               : (clickedApplication.next_step ?? "")
           }
           className="font-bold flex flex-col gap-1"
@@ -104,8 +123,8 @@ export default function EditDialogWindow({
         <div className="flex gap-4">
           <Input
             defaultValue={
-              response.formData
-                ? (response.formData.get("next_step_date") as string)
+              responseChange.formData
+                ? (responseChange.formData.get("next_step_date") as string)
                 : (clickedApplication.next_step_date?.toLocaleDateString(
                     "ru-RU",
                   ) ?? "")
@@ -117,8 +136,8 @@ export default function EditDialogWindow({
           />
           <Input
             defaultValue={
-              response.formData
-                ? (response.formData.get("next_step_time") as string)
+              responseChange.formData
+                ? (responseChange.formData.get("next_step_time") as string)
                 : (clickedApplication.next_step_time?.slice(0, 5) ?? "")
             }
             className="font-bold flex flex-col gap-1"
@@ -131,8 +150,8 @@ export default function EditDialogWindow({
           Заметка
           <textarea
             defaultValue={
-              response.formData
-                ? (response.formData.get("note") as string)
+              responseChange.formData
+                ? (responseChange.formData.get("note") as string)
                 : (clickedApplication.note ?? "")
             }
             className="outline-none border border-border rounded-xl p-2"
@@ -140,40 +159,40 @@ export default function EditDialogWindow({
             placeholder="Что важно знать о вакансии"
           />
         </label>
-        {!response.success && <p className="text-error">{response.message}</p>}
+        {!responseChange.success && (
+          <p className="text-error">{responseChange.message}</p>
+        )}
         <div className="flex gap-2 justify-around">
           <button
-            onClick={() => deleteApplication(clickedApplication.id)}
+            disabled={isPending}
+            onClick={() => {
+              startTransition(() => delAction(clickedApplication.id));
+            }}
             type="button"
-            className="p-2 border border-border flex-1 bg-error/55 hover:bg-error/85 rounded-xl"
+            className={`p-2 border border-border flex-1 rounded-xl ${isPendingDel ? "bg-error/90" : "bg-error/55 hover:bg-error/85 "}`}
           >
-            Удалить отклик
+            {isPendingDel ? "Удаление..." : "Удалить отклик"}
           </button>
-            
 
-            {isPending ?
-            <button
-            disabled
+          <button
+            disabled={isPending}
             type="submit"
-            className="p-2 border border-border flex-1 bg-accent/90 rounded-xl"
+            className={`p-2 border border-border flex-1 rounded-xl ${isPendingChange ? "bg-accent/90" : "bg-accent/55 hover:bg-accent/85"}`}
           >
-            Сохранение...
+            {isPendingChange ? "Сохранение..." : "Сохранить изменения"}
           </button>
-           :
-            <button
-            type="submit"
-            className="p-2 border border-border flex-1 bg-accent/55 hover:bg-accent/85 rounded-xl"
-          >
-            Сохранить изменения
-          </button>
-            }
-          
         </div>
       </form>
-      <SuccessAddDialogWin
+      <SuccessDialogWin
         dialogRef={successDialogRef}
-        message={response.message}
+        message={responseChange.message}
       />
     </dialog>
   );
 }
+
+const initState = {
+  message: "",
+  success: false,
+  formData: null,
+};

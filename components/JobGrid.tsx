@@ -2,9 +2,11 @@ import { ApplicationResponse } from "@/app/types/applications";
 import { Dispatch, RefObject, SetStateAction } from "react";
 
 export default function JobGrid({
+  onOpen,
   applicationData,
   onClickApplication,
 }: {
+  onOpen: (state:boolean) => void;
   onClickApplication: Dispatch<SetStateAction<number | null>>;
   applicationData: ApplicationResponse[];
 }) {
@@ -20,6 +22,7 @@ export default function JobGrid({
         <button
           onClick={() => {
             onClickApplication(job.id);
+            onOpen(true)
           }}
           className="p-3 grid grid-cols-[4fr__2fr_3fr_1fr] border-b-3 last:border-transparent border-border text-left"
           key={job.id}

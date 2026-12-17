@@ -21,13 +21,16 @@ export default function ApplicationApp({
 }) {
   const addDialogRef = useRef<HTMLDialogElement>(null);
   const editDialogRef = useRef<HTMLDialogElement>(null);
-  const confirmationDialogWindow = useRef<HTMLDialogElement>(null)
+
+  const confirmationAddDialogWindow = useRef<HTMLDialogElement>(null)
+  const confirmationEditDialogWindow = useRef<HTMLDialogElement>(null)
 
   const [statusFormat, setStatusFormat] = useState<StatusFormatVal>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [sortSelect, setSortSelect] = useState<SortSelectVal>("created");
   const [clickedIdApplication, setClickedIdApplication] = useState<number | null>(-1);
   const [isOpenAddDialog, setIsOpenAddDialog] = useState(false)
+  const [isOpenEditDialog, setIsOpenEditDialog] = useState(false)
 
 
   const clickedApplication = applicationData.find(
@@ -72,14 +75,16 @@ export default function ApplicationApp({
         setSortSelect={setSortSelect}
       />
       <JobGrid
+        onOpen={setIsOpenEditDialog}
         applicationData={sortApplicationData}
         onClickApplication={setClickedIdApplication}
       />
-      {isOpenAddDialog && <AddDialogWindow dialogRef={addDialogRef} confirmationDialogRef={confirmationDialogWindow}/>}
-      <ConfirmationDialogWindow setIsOpen={setIsOpenAddDialog} parentDialogRef={addDialogRef} dialogRef={confirmationDialogWindow}/>
-      {clickedApplication && (
+      {isOpenAddDialog && <AddDialogWindow dialogRef={addDialogRef} confirmationDialogRef={confirmationAddDialogWindow}/>}
+      <ConfirmationDialogWindow setIsOpen={setIsOpenAddDialog} parentDialogRef={addDialogRef} dialogRef={confirmationAddDialogWindow}/>
+      <ConfirmationDialogWindow setIsOpen={setIsOpenEditDialog} parentDialogRef={editDialogRef} dialogRef={confirmationEditDialogWindow}/>
+      {isOpenEditDialog && clickedApplication && (
         <EditDialogWindow
-          onClose={()=>setClickedIdApplication(null)}
+          confirmationDialogRef={confirmationEditDialogWindow}
           clickedApplication={clickedApplication}
           dialogRef={editDialogRef}
         />
